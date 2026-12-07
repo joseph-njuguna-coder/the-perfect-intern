@@ -1,3 +1,4 @@
+
 import { Router } from 'express';
 import { z } from 'zod';
 import { db } from '../../config/db.js';
@@ -141,7 +142,12 @@ router.post('/contact', contactLimiter, validate(contactSchema), asyncHandler(as
 router.get('/settings', asyncHandler(async (req, res) => {
   const rows = await db('admin_settings').whereIn('key', ['access_fee', 'payment_model']);
   const map = Object.fromEntries(rows.map((r) => [r.key, r.value]));
-  res.json({ accessFee: Number(map.access_fee ?? 199), paymentModel: map.payment_model ?? 'one_time' });
+
+  res.json({
+    accessFee: Number(map.access_fee ?? 199),
+    paymentModel: map.payment_model ?? 'one_time',
+    paystackEnabled: env.paystack.enabled,
+  });
 }));
 
 export default router;
