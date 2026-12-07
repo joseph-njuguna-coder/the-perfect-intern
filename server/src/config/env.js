@@ -66,23 +66,19 @@ if (isProd) {
   }
 
   if (paystackEnabled) {
-    const missing = [
-      'PAYSTACK_SECRET_KEY',
-      'PAYSTACK_WEBHOOK_SECRET',
-    ].filter((key) => !process.env[key]);
-
-    if (missing.length) {
-      throw new Error(
-        `PAYSTACK_ENABLED=true requires: ${missing.join(', ')}`
-      );
+    if (!process.env.PAYSTACK_SECRET_KEY) {
+      throw new Error('PAYSTACK_ENABLED=true requires PAYSTACK_SECRET_KEY');
     }
 
     if (!process.env.PAYSTACK_SECRET_KEY.startsWith('sk_live_')) {
       throw new Error('Production Paystack requires a live secret key');
     }
 
-    if (!process.env.PAYSTACK_WEBHOOK_SECRET.startsWith('whsec_')) {
-      throw new Error('Production Paystack requires a webhook signing secret');
+    if (
+      process.env.PAYSTACK_WEBHOOK_SECRET &&
+      !process.env.PAYSTACK_WEBHOOK_SECRET.startsWith('whsec_')
+    ) {
+      throw new Error('PAYSTACK_WEBHOOK_SECRET must start with whsec_');
     }
   }
 
